@@ -78,13 +78,16 @@ public class UpgradeManager : MonoBehaviour
         }
 
         Debug.Log("Đã áp dụng thẻ: " + cardData.cardName);
-        CloseLevelUpPanel();
+        StartCoroutine(CloseLevelUpPanelRoutine());
     }
 
-    private async void CloseLevelUpPanel()
+    private System.Collections.IEnumerator CloseLevelUpPanelRoutine()
     {
-        await Task.Delay(1000); 
+        CanvasGroup canvasGroup = levelUpPanel.GetComponent<CanvasGroup>();
+        if (canvasGroup != null) canvasGroup.interactable = false;
+        yield return new WaitForSecondsRealtime(1f); 
         levelUpPanel.SetActive(false);
-        Time.timeScale = 1f; 
+        Time.timeScale = 1f;
+        if (canvasGroup != null) canvasGroup.interactable = true;
     }
 }
