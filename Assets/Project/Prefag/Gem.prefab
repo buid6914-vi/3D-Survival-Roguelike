@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 645262980696981245}
   - component: {fileID: 2842938467969928804}
   - component: {fileID: 8539384428151432223}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Gem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
