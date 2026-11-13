@@ -5,7 +5,7 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private ObjectPool objectPool;
     [SerializeField] private GameObject bulletPrefab; 
     [SerializeField] private Transform firePoint;   
-    [SerializeField] private float fireRate = 0.25f; 
+    [SerializeField] private float fireRate = 0.15f; 
 
     
     

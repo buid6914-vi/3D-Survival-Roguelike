@@ -12,7 +12,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Slider hpSlider;
     [SerializeField] private Slider expSlider;
     
-
+    private int lastDisplayedSecond = -1;
     // [SerializeField] private Image HPfill;
 
     // [SerializeField] private Color fullHealthColor = Color.green;
@@ -30,10 +30,15 @@ public class UIManager : MonoBehaviour
     }
     void UpdateParameter()
     {
-        float minuteTime = GameManager.Instance.gameTime / 60;
-        float secondTime = GameManager.Instance.gameTime % 60;
-        // damageP=
-        gametimeT.text = $"{minuteTime:00}:{secondTime:00}";
+        int totalSeconds = Mathf.FloorToInt(GameManager.Instance.gameTime);
+
+        // Chỉ cập nhật text khi giây thay đổi (đỡ tạo string mỗi frame)
+        if (totalSeconds == lastDisplayedSecond) return;
+        lastDisplayedSecond = totalSeconds;
+
+        int minutes = totalSeconds / 60;
+        int seconds = totalSeconds % 60;
+        gametimeT.text = $"{minutes:00}:{seconds:00}";
     }
 
     public void UpdateHealthBar(float current, float max)

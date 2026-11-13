@@ -54,8 +54,9 @@ public class PlayerStatsManager : MonoBehaviour, IDamageable
 
         if (currentEXP >= maxEXP)
         {
-            currentEXP -= maxEXP;
+            
             LevelUp();
+            
             
         }
     }
@@ -65,6 +66,7 @@ public class PlayerStatsManager : MonoBehaviour, IDamageable
         currentLevel++;
         maxEXP=maxEXP+maxEXP*20/100;
         UpgradeManager.Instance.ShowLevelUpChoices(); 
+        currentEXP=0;
     }
 
     public void UpgradeDamage(float amount)
