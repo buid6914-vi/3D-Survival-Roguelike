@@ -13,5 +13,8 @@ MonoBehaviour:
   m_Name: EnemyBoss
   m_EditorClassIdentifier: Assembly-CSharp::CharacterStatsData
   maxHealth: 200
-  baseMoveSpeed: 5
+  baseMoveSpeed: 10
   baseDamage: 20
+  attackCooldown: 1
+  expDropCount: 10
+  isBoss: 1

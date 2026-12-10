@@ -1,62 +1,69 @@
+// --- WeaponController.cs ---
 using UnityEngine;
-using UnityEngine.InputSystem;
+
 public class WeaponController : MonoBehaviour
 {
-    [SerializeField] private ObjectPool objectPool;
-    [SerializeField] private GameObject bulletPrefab; 
-    [SerializeField] private Transform firePoint;   
-    [SerializeField] private float fireRate = 0.15f; 
+    [SerializeField] private ObjectPool bulletPool;
+    [SerializeField] private GameObject bulletPrefab;
+    [SerializeField] private Transform firePoint;
+    [SerializeField] private float baseFireRate = 0.25f;
 
-    
-    
+    private float currentFireRate;
     private float fireTimer;
+
+    private void Awake()
+    {
+        currentFireRate = baseFireRate;
+    }
 
     private void Start()
     {
-       
-        objectPool.InitPool(bulletPrefab);
+        if (bulletPool != null && bulletPrefab != null)
+        {
+            bulletPool.InitPool(bulletPrefab);
+        }
     }
 
     private void Update()
     {
-       
+        if (GameManager.Instance != null && GameManager.Instance.IsGameOver) return;
+
         fireTimer += Time.deltaTime;
-        if (fireTimer >= fireRate)
+        if (fireTimer >= currentFireRate)
         {
             Fire();
-            fireTimer = 0;
+            fireTimer = 0f;
         }
     }
 
     public void Fire()
     {
-        GameObject bullet = objectPool.Get();
-        
+        if (bulletPool == null || firePoint == null) return;
+
+        GameObject bullet = bulletPool.Get();
         if (bullet == null) return;
-        Bullet bulletScript = bullet.GetComponent<Bullet>();
-        if (bulletScript != null && PlayerStatsManager.Instance != null)
-        {
-            
-            bulletScript.SetDamage(PlayerStatsManager.Instance.currentdamage); 
-        }
+
         bullet.transform.position = firePoint.position;
-        Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
-        Plane groundPlane = new Plane(Vector3.up, Vector3.zero); 
-    
-        if (groundPlane.Raycast(ray, out float enter))
-        {
-            Vector3 hitPoint = ray.GetPoint(enter);
-            hitPoint.y = bullet.transform.position.y;
+        Vector3 shootDir = firePoint.forward;
+        shootDir.y = 0f;
+        if (shootDir.sqrMagnitude < 0.001f) shootDir = transform.forward;
+        shootDir.Normalize();
 
-            bullet.transform.LookAt(hitPoint);
+        bullet.transform.rotation = Quaternion.LookRotation(shootDir);
 
-            bulletScript.Launch(bullet.transform.forward);
-        }
-        else
+        if (bullet.TryGetComponent(out Bullet bulletScript))
         {
-            bullet.transform.rotation = firePoint.rotation;
-            bulletScript.Launch(bullet.transform.forward);
+            float damage = PlayerStatsManager.Instance != null
+                ? PlayerStatsManager.Instance.currentdamage
+                : 10f;
+            bulletScript.SetDamage(damage);
+            bulletScript.Launch(shootDir);
         }
-        
+    }
+
+    public void UpgradeFireRate(float percentIncrease)
+    {
+        // Giảm thời gian giãn cách bắn (tối thiểu 0.05s)
+        currentFireRate = Mathf.Max(0.05f, currentFireRate / (1f + percentIncrease / 100f));
     }
 }

@@ -1,103 +1,91 @@
+// --- RangedEnemyAI.cs ---
 using UnityEngine;
-using System.Collections;
 
+[RequireComponent(typeof(Rigidbody))]
 public class RangedEnemyAI : MonoBehaviour
 {
     public CharacterStatsData characterStatsData;
     public float MoveSpeed => characterStatsData.BaseMoveSpeed;
-    
-    private Rigidbody rigidenemy;
+
+    [SerializeField] private Transform firePoint;
+    [SerializeField] private float stopDistance = 6f;
+    [SerializeField] private float fireRate = 2f;
+
+    private Rigidbody rb;
+    private EnemyFeedback feedback;
     private Transform playerTransform;
-    private float stopDistance = 6f;
-    public float damage;
-    
-    public EnemyFeedback enemyFeedback;
-    public ObjectPool objectPool;
-    [SerializeField] private Transform firePoint;   
-    [SerializeField] private float fireRate = 2f; 
-    [SerializeField] private GameObject bulletPrefab;
-
+    private float damage;
     private float fireTimer;
+    private float stopDistanceSqr;
 
-    void Awake()
+    private void Awake()
     {
-        PlayerMain playerMain = FindFirstObjectByType<PlayerMain>();
-        if (playerMain != null)
-        {
-            playerTransform = playerMain.transform;
-        }
+        rb = GetComponent<Rigidbody>();
+        feedback = GetComponent<EnemyFeedback>();
+        stopDistanceSqr = stopDistance * stopDistance;
     }
 
-    void Start()
+    private void Start()
     {
-        rigidenemy = GetComponent<Rigidbody>();
-        damage = characterStatsData.BaseDamage;
-        GameObject poolObj = GameObject.Find("BulletEPool");
-        if (poolObj != null)
-        {
-            objectPool = poolObj.GetComponent<ObjectPool>();
-        }
-        if (objectPool != null)
-        {
-            objectPool.InitPool(bulletPrefab);
-        }
-        
+        if (GameManager.Instance != null)
+            playerTransform = GameManager.Instance.PlayerTransform;
     }
 
-    void FixedUpdate()
+    private void OnEnable()
+    {
+        fireTimer = 0f;
+        if (characterStatsData != null)
+            damage = characterStatsData.BaseDamage;
+    }
+
+    private void FixedUpdate()
     {
         if (playerTransform == null) return;
+        if (feedback != null && feedback.IsKnockedBack) return;
 
-        MoveAndShoot();
-    }
+        Vector3 toPlayer = playerTransform.position - rb.position;
+        toPlayer.y = 0f;
+        float distSqr = toPlayer.sqrMagnitude;
+        Vector3 dir = toPlayer.normalized;
 
-    void MoveAndShoot()
-    {
-        if (enemyFeedback.isKnockedBack) return; 
-
-        float distanceToPlayer = Vector3.Distance(transform.position, playerTransform.position);
-        
-        Vector3 direction = (playerTransform.position - transform.position).normalized;
-        direction.y = 0;
-        
-        Vector3 nextPosition = transform.position + direction * MoveSpeed * Time.fixedDeltaTime;
-
-        if (distanceToPlayer < stopDistance)
+        if (distSqr <= stopDistanceSqr)
         {
-            nextPosition = transform.position; 
-
             fireTimer += Time.fixedDeltaTime;
             if (fireTimer >= fireRate)
             {
                 Fire();
-                fireTimer = 0;
+                fireTimer = 0f;
             }
         }
         else
         {
-            fireTimer = 0; 
+            fireTimer = 0f;
+            rb.MovePosition(rb.position + dir * (MoveSpeed * Time.fixedDeltaTime));
         }
 
-        rigidenemy.MovePosition(nextPosition);
-        transform.LookAt(new Vector3(playerTransform.position.x, transform.position.y, playerTransform.position.z));
-    }
-    
-    public void Fire()
-    {
-        GameObject ebullet = objectPool.Get();
-        if (ebullet == null) return;
-
-        EnemyBullet ebulletScript = ebullet.GetComponent<EnemyBullet>();
-        if (ebulletScript != null)
+        if (dir.sqrMagnitude > 0.001f)
         {
-            ebulletScript.SetDamage(damage); 
-            ebulletScript.objectPool = this.objectPool;
+            rb.MoveRotation(Quaternion.LookRotation(dir));
         }
+    }
 
-        ebullet.transform.position = firePoint.position;
-        Vector3 shootDirection = (playerTransform.position - firePoint.position).normalized;
-        shootDirection.y = 0; 
-        ebullet.transform.forward = shootDirection;
-        ebulletScript.Launch(shootDirection);
+    private void Fire()
+    {
+        if (GameManager.Instance == null || GameManager.Instance.enemyBulletPool == null) return;
+
+        GameObject bulletObj = GameManager.Instance.enemyBulletPool.Get();
+        if (bulletObj == null) return;
+
+        bulletObj.transform.position = firePoint.position;
+        Vector3 shootDir = (playerTransform.position - firePoint.position);
+        shootDir.y = 0f;
+        shootDir.Normalize();
+
+        bulletObj.transform.forward = shootDir;
+        if (bulletObj.TryGetComponent(out EnemyBullet bullet))
+        {
+            bullet.SetDamage(damage);
+            bullet.Launch(shootDir);
+        }
     }
 }

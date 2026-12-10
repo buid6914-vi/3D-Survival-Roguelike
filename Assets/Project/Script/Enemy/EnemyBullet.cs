@@ -1,78 +1,68 @@
-using Unity.VisualScripting;
+// --- EnemyBullet.cs ---
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 public class EnemyBullet : MonoBehaviour
 {
-    public ObjectPool objectPool;
-    
-    public float Damage { get; private set; } 
+    public float Damage { get; private set; }
 
     [SerializeField] private float moveSpeed = 10f;
-    [SerializeField] private float lifeTime = 2f;
-    private bool returned;
-
-    private float timer;
+    [SerializeField] private float lifeTime = 2.5f;
 
     private Rigidbody rb;
+    private PooledObject pooledObject;
+    private float timer;
+    private bool hasHit;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        pooledObject = GetComponent<PooledObject>();
     }
 
     private void OnEnable()
     {
-        returned = false;
-        timer = 0;
-        
+        hasHit = false;
+        timer = 0f;
     }
-    void Start()
-    {
-        GameObject poolObj = GameObject.Find("BulletEPool");
-        if (poolObj != null)
-        {
-            objectPool = poolObj.GetComponent<ObjectPool>();
-        }
-    }
-    private void Update()
-    {
-        
-        timer += Time.deltaTime;
 
-        if (timer > lifeTime)
-        {
-            objectPool.ReturnToPool(gameObject);
-            timer = 0;
-        }
-    }
-    public void SetDamage(float amount)
-    {
-        Damage = amount;
-    }
-    private void OnTriggerEnter(Collider other)
-    {
-        if (returned)
-            return;
-
-        if (!other.CompareTag("Player"))
-            return;
-        
-        
-
-        IDamageable target = other.GetComponent<IDamageable>();
-        if (target != null)
-        {
-            
-            target.TakeDamage(Damage, transform);
-
-        returned = true;
-        objectPool.ReturnToPool(gameObject);
-        }
-    }
-    public void Launch(Vector3 direction)
+    private void OnDisable()
     {
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
+    }
+
+    private void Update()
+    {
+        timer += Time.deltaTime;
+        if (timer >= lifeTime)
+        {
+            ReturnBullet();
+        }
+    }
+
+    public void SetDamage(float amount) => Damage = amount;
+
+    public void Launch(Vector3 direction)
+    {
         rb.linearVelocity = direction.normalized * moveSpeed;
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (hasHit || !other.CompareTag("Player")) return;
+
+        if (other.TryGetComponent(out IDamageable target))
+        {
+            hasHit = true;
+            target.TakeDamage(Damage, transform);
+            ReturnBullet();
+        }
+    }
+
+    private void ReturnBullet()
+    {
+        if (pooledObject != null) pooledObject.ReturnToPool();
+        else Destroy(gameObject);
     }
 }

@@ -1,42 +1,44 @@
-using Unity.VisualScripting;
+// --- PlayerMain.cs ---
 using UnityEngine;
 
 public class PlayerMain : MonoBehaviour
 {
-    public enum StatePlayer { Idle,Jumping, Running }
+    public enum StatePlayer { Idle, Running, Dashing }
     [SerializeField] private StatePlayer currentState;
 
     private PlayerInputHandler inputHandler;
     private PlayerMovement playerMovement;
     private PlayerStatsManager playerStatsManager;
-    
+
     private void Awake()
     {
         inputHandler = GetComponent<PlayerInputHandler>();
         playerMovement = GetComponent<PlayerMovement>();
         playerStatsManager = GetComponent<PlayerStatsManager>();
-        
     }
-    
 
     private void FixedUpdate()
     {
-        if (inputHandler.JumpTriggered && playerMovement.IsGround())
+        if (inputHandler.DashTriggered)
         {
-            currentState = StatePlayer.Jumping;
-            playerMovement.Jump();
-            inputHandler.ConsumeJump(); 
-        }
-    
-        else if (playerMovement.IsGround())
-        {
-            currentState = inputHandler.IsMoving ? StatePlayer.Running : StatePlayer.Idle;
+            if (playerMovement.TryStartDash(inputHandler.MoveInput))
+            {
+                currentState = StatePlayer.Dashing;
+            }
+            inputHandler.ConsumeDash();
         }
 
-        if (currentState == StatePlayer.Running || currentState == StatePlayer.Jumping)
+        if (playerMovement.IsDashing)
         {
-            playerMovement.Move(inputHandler.MoveInput,playerStatsManager.MoveSpeed);
+            currentState = StatePlayer.Dashing;
+            playerMovement.Move(Vector3.zero, 0f);
+            return;
         }
-        
+
+        currentState = inputHandler.IsMoving ? StatePlayer.Running : StatePlayer.Idle;
+        if (currentState == StatePlayer.Running)
+        {
+            playerMovement.Move(inputHandler.MoveInput, playerStatsManager.MoveSpeed);
+        }
     }
 }

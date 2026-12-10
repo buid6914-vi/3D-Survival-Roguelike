@@ -1,54 +1,52 @@
-using System.Collections;
+// --- EnemyAttack.cs ---
 using UnityEngine;
 
 public class EnemyAttack : MonoBehaviour
 {
     public CharacterStatsData characterStatsData;
 
-    private float attackCooldown = 1f;
     private float damage;
+    private float attackCooldown;
+    private float attackTimer;
+    private PlayerStatsManager targetPlayer;
 
-    private bool isAttacking;
-    private PlayerStatsManager player;
-
-    void Start()
+    private void OnEnable()
     {
-        damage = characterStatsData.BaseDamage;
-    }
-    
-    void OnCollisionEnter(Collision collision)
-    {
-        if (collision.gameObject.CompareTag("Player"))
+        targetPlayer = null;
+        attackTimer = 0f;
+        if (characterStatsData != null)
         {
-            player = collision.gameObject.GetComponent<PlayerStatsManager>();
-
-            if (!isAttacking)
-            {
-                isAttacking = true;
-                StartCoroutine(Attack());
-            }
+            damage = characterStatsData.BaseDamage;
+            attackCooldown = characterStatsData.AttackCooldown;
         }
     }
 
-    void OnCollisionExit(Collision collision)
+    private void Update()
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (targetPlayer == null) return;
+
+        attackTimer -= Time.deltaTime;
+        if (attackTimer <= 0f)
         {
-            isAttacking = false;
-            player = null;
+            targetPlayer.TakeDamage(damage);
+            attackTimer = attackCooldown;
         }
     }
 
-    IEnumerator Attack()
+    private void OnCollisionEnter(Collision collision)
     {
-        while (isAttacking)
+        if (collision.gameObject.CompareTag("Player"))
         {
-            if (player != null)
-            {
-                player.TakeDamage(damage);
-            }
+            targetPlayer = collision.gameObject.GetComponent<PlayerStatsManager>();
+            attackTimer = 0f; // Gây sát thương ngay lập tức khi chạm
+        }
+    }
 
-            yield return new WaitForSeconds(attackCooldown);
+    private void OnCollisionExit(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Player"))
+        {
+            targetPlayer = null;
         }
     }
 }

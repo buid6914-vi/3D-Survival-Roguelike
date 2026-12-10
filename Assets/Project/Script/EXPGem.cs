@@ -1,39 +1,50 @@
+// --- EXPGem.cs ---
 using UnityEngine;
 
 public class EXPGem : MonoBehaviour
 {
-    private float expAmount =10;
-    private float moveSpeed = 10f;
-    private float acceleration = 25f;
+    [SerializeField] private float expAmount = 10f;
+    [SerializeField] private float baseMoveSpeed = 10f;
+    [SerializeField] private float acceleration = 28f;
+
+    private float currentSpeed;
     private bool isFollowing;
+    private bool isCollected;
     private Transform target;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    
-
-    // Update is called once per frame
-    void Update()
+    private void OnEnable()
     {
-        if (!isFollowing || target == null) return;
-
-        // tăng tốc dần để gem luôn đuổi kịp player đang chạy
-        moveSpeed += acceleration * Time.deltaTime;
-        transform.position = Vector3.MoveTowards(
-            transform.position, target.position, moveSpeed * Time.deltaTime);
+        // Reset toàn bộ trạng thái khi lấy ra từ Object Pool
+        isFollowing = false;
+        isCollected = false;
+        target = null;
+        currentSpeed = baseMoveSpeed;
     }
+
+    private void Update()
+    {
+        if (!isFollowing || target == null || isCollected) return;
+
+        currentSpeed += acceleration * Time.deltaTime;
+        transform.position = Vector3.MoveTowards(
+            transform.position, target.position, currentSpeed * Time.deltaTime);
+    }
+
     public void StartFollowing(Transform player)
     {
-        if (isFollowing) return;
+        if (isFollowing || isCollected) return;
         isFollowing = true;
         target = player;
     }
-    void OnTriggerEnter(Collider other)
+
+    private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            Debug.Log($"Nhận {expAmount} EXP");
-            PlayerStatsManager.Instance.AddEXP(expAmount);
-            Destroy(gameObject);
-        }
+        if (isCollected || !other.CompareTag("Player")) return;
+
+        isCollected = true;
+        PlayerStatsManager.Instance.AddEXP(expAmount);
+
+        // Nếu dùng PoolManager thì gọi gameObject.SetActive(false), tạm thời dùng Destroy
+        Destroy(gameObject);
     }
 }

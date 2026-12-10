@@ -1,29 +1,48 @@
+// --- PlayerMovement.cs ---
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 public class PlayerMovement : MonoBehaviour
 {
-    // [SerializeField] private float moveSpeed = 5f;
-    [SerializeField] private float jumpForce = 7f;
+    [Header("Dash Settings")]
+    [SerializeField] private float dashSpeed = 18f;
+    [SerializeField] private float dashDuration = 0.18f;
+    [SerializeField] private float dashCooldown = 1.5f;
+
     private Rigidbody rb;
-    private float checkradius=0.2f;
-    public LayerMask layerGround;
-    public Transform groundCheck;
+    private float dashTimer;
+    private float cooldownTimer;
+    private Vector3 dashDirection;
+
+    public bool IsDashing => dashTimer > 0f;
+    public bool CanDash => cooldownTimer <= 0f && !IsDashing;
+    public float CooldownNormalized => Mathf.Clamp01(cooldownTimer / dashCooldown);
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
     }
-    public void Move(Vector3 direction,float moveSpeed)
+
+    private void Update()
     {
-        Vector3 targetPosition = rb.position + direction * (moveSpeed * Time.fixedDeltaTime);
+        if (cooldownTimer > 0f) cooldownTimer -= Time.deltaTime;
+        if (dashTimer > 0f) dashTimer -= Time.deltaTime;
+    }
+
+    public void Move(Vector3 direction, float moveSpeed)
+    {
+        Vector3 velocity = IsDashing ? dashDirection * dashSpeed : direction * moveSpeed;
+        Vector3 targetPosition = rb.position + velocity * Time.fixedDeltaTime;
         rb.MovePosition(targetPosition);
     }
-    public void Jump()
+
+    public bool TryStartDash(Vector3 inputDir)
     {
-       rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-    }
-    public bool IsGround()
-    {
-        return Physics.CheckSphere(groundCheck.position,checkradius,layerGround);
+        if (!CanDash) return false;
+
+        dashDirection = inputDir.sqrMagnitude > 0.01f ? inputDir.normalized : transform.forward;
+        dashTimer = dashDuration;
+        cooldownTimer = dashCooldown;
+        return true;
     }
 }

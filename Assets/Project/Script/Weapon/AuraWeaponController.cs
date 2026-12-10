@@ -1,68 +1,64 @@
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
+
 public class AuraWeaponController : MonoBehaviour
 {
-    float damage = 5f;
-    float damageTickRate = 1f;
-    float time;
-    List<EnemyHealth> enemiesInAura = new List<EnemyHealth>();
-    
-    void Update()
+    [Header("Aura Stats")]
+    [SerializeField] private float damage = 5f;
+    [SerializeField] private float damageTickRate = 0.5f;
+    [SerializeField] private float baseRadius = 2.5f;
+    [SerializeField] private LayerMask enemyMask;
+
+    private float currentRadius;
+    private float timer;
+    private readonly Collider[] hitBuffer = new Collider[64];
+
+    private void Awake()
     {
-        time+=Time.deltaTime;
-        if (time > damageTickRate)
+        currentRadius = baseRadius;
+        UpdateVisualScale();
+    }
+
+    private void Update()
+    {
+        if (GameManager.Instance != null && GameManager.Instance.IsGameOver) return;
+
+        timer += Time.deltaTime;
+        if (timer >= damageTickRate)
         {
             AuraFire();
-            time=0;
+            timer = 0f;
         }
     }
-    void OnTriggerEnter(Collider other)
+
+    private void AuraFire()
     {
-        if (other.CompareTag("Enemy"))
+        int hitCount = Physics.OverlapSphereNonAlloc(transform.position, currentRadius, hitBuffer, enemyMask);
+
+        for (int i = 0; i < hitCount; i++)
         {
-            EnemyHealth enemy = other.GetComponent<EnemyHealth>();
-            if (enemy != null && !enemiesInAura.Contains(enemy)) 
+            if (!hitBuffer[i].gameObject.activeInHierarchy) continue;
+
+            if (hitBuffer[i].TryGetComponent(out IDamageable target))
             {
-                enemiesInAura.Add(enemy);
-            }
-            
-        }
-    }
-    void OnTriggerExit(Collider other)
-    {
-        if (other.CompareTag("Enemy"))
-        {
-            EnemyHealth enemy = other.GetComponent<EnemyHealth>();
-            if (enemy != null)
-            {
-                enemiesInAura.Remove(enemy);
+                target.TakeDamage(damage, transform);
             }
         }
     }
-    void AuraFire()
-    {
-        enemiesInAura.RemoveAll(item => item == null);
-        if (enemiesInAura != null)
-        {
-            foreach (var enemy  in enemiesInAura)
-            {
-                enemy.TakeDamage(damage, transform);
-            }
-        }
-        
-    } 
+
     public void UpgradeDamage(float percentIncrease)
     {
-        
         damage += damage * (percentIncrease / 100f);
     }
 
     public void UpgradeRadius(float percentIncrease)
     {
-        float scaleMultiplier = 1f + (percentIncrease / 100f);
+        currentRadius *= 1f + (percentIncrease / 100f);
+        UpdateVisualScale();
+    }
 
-        transform.localScale *= scaleMultiplier;
-        
+    private void UpdateVisualScale()
+    {
+        float diameter = currentRadius * 2f;
+        transform.localScale = new Vector3(diameter, transform.localScale.y, diameter);
     }
 }

@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: -3601496559180615334}
   - component: {fileID: 4931392483780141514}
   - component: {fileID: 7459255014594859282}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: EnemyBoss1
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -157,7 +157,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   characterStatsData: {fileID: 11400000, guid: d55c7d027c202b94d9eda645923b1c87, type: 2}
-  expGemPrefab: {fileID: 3986063751005819951, guid: afadba910e1518149a1be07ac30c0c3a, type: 3}
 --- !u!114 &-3601496559180615334
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -183,12 +182,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d744a4ab480ff574aa6d0ff31aa40c22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyFeedback
-  enemyMesh: {fileID: 4076060870136874782}
+  enemyRenderer: {fileID: 0}
   flashColor: {r: 1, g: 1, b: 1, a: 1}
   flashDuration: 0.15
   knockbackDistance: 0.5
   knockbackDuration: 0.1
-  isKnockedBack: 0
 --- !u!114 &7459255014594859282
 MonoBehaviour:
   m_ObjectHideFlags: 0

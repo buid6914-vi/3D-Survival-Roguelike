@@ -52,7 +52,7 @@ public class AudioManager : MonoBehaviour
     public void Play(AudioClip clip, float volume = 1f, float pitch = 1f,
                      float pitchVar = 0.1f, float minInterval = 0.05f)
     {
-        if (clip == null) return;                       // thiếu clip thì bỏ qua, không lỗi
+        if (clip == null) return;                    
         float now = Time.unscaledTime;
         if (lastPlayed.TryGetValue(clip, out float t) && now - t < minInterval) return;
         lastPlayed[clip] = now;
@@ -81,6 +81,6 @@ public class AudioManager : MonoBehaviour
         if (mixer != null)
             mixer.SetFloat(param, Mathf.Log10(v01) * 20f);
         else if (param == "MasterVol")
-            AudioListener.volume = v01;                 // phương án không cần mixer
+            AudioListener.volume = v01;                 
     }
 }

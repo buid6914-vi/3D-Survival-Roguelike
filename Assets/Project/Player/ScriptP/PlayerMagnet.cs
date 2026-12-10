@@ -1,29 +1,37 @@
+// --- PlayerMagnet.cs ---
 using UnityEngine;
 
 public class PlayerMagnet : MonoBehaviour
 {
     public Transform player;
-    public float radius = 5f;
-    public LayerMask gemMask;          // chọn layer Gem trong Inspector
-    [SerializeField] float checkInterval = 0.1f;
+    public float baseRadius = 5f;
+    public LayerMask gemMask;
+    [SerializeField] private float checkInterval = 0.1f;
 
-    readonly Collider[] hits = new Collider[64];
-    float timer;
+    private readonly Collider[] hits = new Collider[64];
+    private float timer;
 
-    void Update()
+    private void Awake()
+    {
+        if (player == null) player = transform;
+    }
+
+    private void Update()
     {
         timer -= Time.deltaTime;
         if (timer > 0f) return;
         timer = checkInterval;
 
         int n = Physics.OverlapSphereNonAlloc(
-            player.position, radius, hits, gemMask,
-            QueryTriggerInteraction.Collide);   // bắt buộc, vì Gem là trigger
+            player.position, baseRadius, hits, gemMask,
+            QueryTriggerInteraction.Collide);
 
         for (int i = 0; i < n; i++)
         {
-            var gem = hits[i].GetComponent<EXPGem>();
-            if (gem != null) gem.StartFollowing(player);
+            if (hits[i].TryGetComponent(out EXPGem gem))
+            {
+                gem.StartFollowing(player);
+            }
         }
     }
-}   
+}

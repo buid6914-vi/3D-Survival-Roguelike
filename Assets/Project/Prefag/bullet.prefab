@@ -31,7 +31,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.3, y: 0.3, z: 0.5}
+  m_LocalScale: {x: 0.03, y: 0.03, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -112,8 +112,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.30701756
-  m_Center: {x: 0.023767948, y: 0.004390925, z: -0.011427452}
+  m_Radius: 0.1535913
+  m_Center: {x: -0.006180164, y: -0.0053403904, z: -0.009494806}
 --- !u!114 &4899046013326840308
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -126,8 +126,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6935aa199be0a3e408b04f164d8fdba5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bullet
-  objectPool: {fileID: 0}
-  player: {fileID: 0}
   moveSpeed: 10
   lifeTime: 2
 --- !u!54 &-521822763047563976

@@ -1,43 +1,39 @@
+// --- EnemyGMovement.cs ---
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 public class EnemyGMovement : MonoBehaviour
 {
     public CharacterStatsData characterStatsData;
     public float MoveSpeed => characterStatsData.BaseMoveSpeed;
-    Rigidbody rigidenemy;
+
+    private Rigidbody rb;
+    private EnemyFeedback feedback;
     private Transform playerTransform;
-    void Awake()
-    {
-        PlayerMain player = FindFirstObjectByType<PlayerMain>();
 
-        if (player != null)
-        {
-            playerTransform = player.transform;
-        }
-    }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Awake()
     {
-        rigidenemy=GetComponent<Rigidbody>();
-        
+        rb = GetComponent<Rigidbody>();
+        feedback = GetComponent<EnemyFeedback>();
     }
 
-    // Update is called once per frame
-    void FixedUpdate()
+    private void Start()
     {
-        if (!playerTransform) return;
-        if (playerTransform!= null)
-        {
-            Move();
-        }
+        if (GameManager.Instance != null)
+            playerTransform = GameManager.Instance.PlayerTransform;
     }
-    void Move()
+
+    private void FixedUpdate()
     {
-        Vector3 direction = (playerTransform.position - transform.position).normalized;
-        direction.y = 0;
-        Vector3 nextPosition = transform.position + direction * MoveSpeed * Time.fixedDeltaTime;
-        
-        rigidenemy.MovePosition(nextPosition);
-        transform.LookAt(new Vector3(playerTransform.position.x, transform.position.y, playerTransform.position.z));
+        if (playerTransform == null) return;
+        if (feedback != null && feedback.IsKnockedBack) return;
+
+        Vector3 direction = playerTransform.position - rb.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.001f) return;
+
+        Vector3 dirNormalized = direction.normalized;
+        rb.MovePosition(rb.position + dirNormalized * (MoveSpeed * Time.fixedDeltaTime));
+        rb.MoveRotation(Quaternion.LookRotation(dirNormalized));
     }
 }

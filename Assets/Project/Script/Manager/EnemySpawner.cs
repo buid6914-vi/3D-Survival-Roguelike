@@ -1,48 +1,73 @@
+// --- EnemySpawner.cs (Hỗ trợ Pool theo từng Prefab & Giới hạn quái tối đa) ---
+using System.Collections.Generic;
 using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
+    [SerializeField] private float minRadius = 11f;
+    [SerializeField] private float maxRadius = 16f;
+    [SerializeField] private int maxActiveEnemies = 120;
 
-    float minRadius = 10f;
-    float maxRadius = 15f;
-    float timespawn;
+    private float spawnTimer;
     private Transform playerTransform;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Awake()
-    {
-        PlayerMain player = FindFirstObjectByType<PlayerMain>();
+    private readonly Dictionary<GameObject, ObjectPool> enemyPools = new Dictionary<GameObject, ObjectPool>();
 
-        if (player != null)
-        {
-            playerTransform = player.transform;
-        }
-    }
-    void Start()
+    private void Start()
     {
-        timespawn=0;
+        if (GameManager.Instance != null)
+            playerTransform = GameManager.Instance.PlayerTransform;
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
+        if (playerTransform == null || WaveManager.Instance == null) return;
+
         WaveConfig currentWave = WaveManager.Instance.GetCurrentWave();
-        if (currentWave == null || currentWave.allowedEnemies.Length == 0) return;
-        timespawn+=Time.deltaTime;
-        if (timespawn > currentWave.spawnRate)
+        if (currentWave == null || currentWave.allowedEnemies == null || currentWave.allowedEnemies.Length == 0)
+            return;
+
+        spawnTimer += Time.deltaTime;
+        if (spawnTimer >= currentWave.spawnRate)
         {
             Spawn(currentWave.allowedEnemies);
-            timespawn = 0;
+            spawnTimer = 0f;
         }
-        
     }
-    void Spawn(GameObject[] allowedEnemies)
+
+    private void Spawn(GameObject[] allowedEnemies)
     {
-        if (playerTransform == null) return;
+        // Đếm số quái đang active trong các pool để tránh quá tải CPU/GPU
+        int activeCount = 0;
+        foreach (Transform child in transform)
+        {
+            if (child.gameObject.activeInHierarchy) activeCount++;
+        }
+        if (activeCount >= maxActiveEnemies) return;
+
+        GameObject prefab = allowedEnemies[Random.Range(0, allowedEnemies.Length)];
+        ObjectPool pool = GetOrCreatePoolForPrefab(prefab);
+
+        GameObject enemy = pool.Get();
+        if (enemy == null) return;
+
         Vector2 dir = Random.insideUnitCircle.normalized;
         float distance = Random.Range(minRadius, maxRadius);
+        Vector3 spawnPos = playerTransform.position + new Vector3(dir.x, 0f, dir.y) * distance;
 
-        Vector3 spawnPos = playerTransform.position + new Vector3(dir.x, 0, dir.y) * distance;
-        int randomenemy=Random.Range(0, allowedEnemies.Length);
-        Instantiate(allowedEnemies[randomenemy],spawnPos,Quaternion.identity);
+        enemy.transform.position = spawnPos;
+        enemy.transform.rotation = Quaternion.identity;
+    }
+
+    private ObjectPool GetOrCreatePoolForPrefab(GameObject prefab)
+    {
+        if (!enemyPools.TryGetValue(prefab, out ObjectPool pool))
+        {
+            GameObject poolContainer = new GameObject($"Pool_{prefab.name}");
+            poolContainer.transform.SetParent(transform);
+            pool = poolContainer.AddComponent<ObjectPool>();
+            pool.InitPool(prefab);
+            enemyPools[prefab] = pool;
+        }
+        return pool;
     }
 }

@@ -48,7 +48,7 @@ GameObject:
   - component: {fileID: 547876318007533148}
   - component: {fileID: 213167463209928557}
   - component: {fileID: 9085508765261206901}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: EnemyRange
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -189,7 +189,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   characterStatsData: {fileID: 11400000, guid: e166f0f499dc8f247b8dff145932aa23, type: 2}
-  expGemPrefab: {fileID: 3986063751005819951, guid: afadba910e1518149a1be07ac30c0c3a, type: 3}
 --- !u!114 &547876318007533148
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -202,12 +201,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d744a4ab480ff574aa6d0ff31aa40c22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyFeedback
-  enemyMesh: {fileID: 7563728130069801696}
+  enemyRenderer: {fileID: 0}
   flashColor: {r: 1, g: 1, b: 1, a: 1}
   flashDuration: 0.15
   knockbackDistance: 0.5
   knockbackDuration: 0.1
-  isKnockedBack: 0
 --- !u!114 &213167463209928557
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -220,7 +218,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 638c15f08f279be4db3f7c12c73e2b87, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBullet
-  objectPool: {fileID: 0}
   moveSpeed: 10
   lifeTime: 2
 --- !u!114 &9085508765261206901
@@ -236,9 +233,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangedEnemyAI
   characterStatsData: {fileID: 11400000, guid: e166f0f499dc8f247b8dff145932aa23, type: 2}
-  damage: 0
-  enemyFeedback: {fileID: 547876318007533148}
-  objectPool: {fileID: 0}
   firePoint: {fileID: 1481510136164053575}
+  stopDistance: 6
   fireRate: 0.25
-  bulletPrefab: {fileID: 8661782963057766461, guid: 8929a7239f14e974aa392e6b25b82d85, type: 3}
